@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{{ video.title }} – The Truck v2{% endblock %}
+{% block content %}
+  <div class="card">
+    <h2>{{ video.title }}</h2>
+    <video src="{{ video.file.url }}" controls style="width:100%;max-height:70vh;"></video>
+    <div class="links">
+      <h3>Share Links</h3>
+      <p>Anyone with these links can view this video.</p>
+      <ul>
+        <li>Main (slug): <a href="{% url 'videos:by_slug' video.slug %}">{{ request.build_absolute_uri|slice:":-1" }}{% url 'videos:by_slug' video.slug %}</a></li>
+        {% for link in share_links %}
+          <li>Token: <a href="{% url 'videos:by_token' link.token %}">{{ request.build_absolute_uri|slice:":-1" }}{% url 'videos:by_token' link.token %}</a> <span class="muted">({{ link.created_at }})</span></li>
+        {% endfor %}
+      </ul>
+      {% if request.user.is_authenticated and request.user == video.owner %}
+        <form id="new-link" onsubmit="return makeLink(event)">
+          <button type="submit">Generate new share token</button>
+        </form>
+        <div id="new-link-result" class="muted"></div>
+        <script>
+          async function makeLink(e){
+            e.preventDefault();
+            const res = await fetch('/api/videos/{{ video.id }}/share', {method:'POST', headers:{'X-Requested-With':'fetch'}});
+            if(!res.ok){
+              alert('Failed: ' + res.status);
+              return false;
+            }
+            const data = await res.json();
+            document.getElementById('new-link-result').innerText = 'Created: ' + data.url;
+            location.reload();
+            return false;
+          }
+        </script>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
+

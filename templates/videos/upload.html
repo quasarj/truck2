@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Upload – The Truck v2{% endblock %}
+{% block content %}
+  <div class="card">
+    <h2>Upload a new video</h2>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div>
+        <label>Title</label><br />
+        {{ form.title }}
+      </div>
+      <div style="margin-top:1rem;">
+        <label>File</label><br />
+        {{ form.file }}
+      </div>
+      <div style="margin-top:1rem;">
+        <button type="submit">Upload</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
